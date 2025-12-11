@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" style="-fx-background-color: #f5f5f5;" 
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="com.footcoach.controllers.EntrainementController">
+            
+    <VBox prefHeight="800.0" prefWidth="1200.0" spacing="15.0" style="-fx-padding: 20;">
+        
+        <!-- Header -->
+        <VBox spacing="5.0" style="-fx-background-color: linear-gradient(to right, #1a472a, #2d5a3d); -fx-padding: 20; -fx-border-radius: 8;">
+            <Label style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold;" text="🏃 Gestion des Entraînements" />
+            <Label style="-fx-text-fill: #ecf0f1; -fx-font-size: 12px;" text="Planifiez et suivez les séances d'entraînement de votre équipe" />
+        </VBox>
+        
+        <!-- New Training Form -->
+        <VBox spacing="10.0" style="-fx-background-color: white; -fx-padding: 15; -fx-border-radius: 8; -fx-border-color: #bdc3c7; -fx-border-width: 1;">
+            <Label style="-fx-text-fill: #1a472a; -fx-font-size: 12px; -fx-font-weight: bold;" text="➕ Nouvelle Séance" />
+            
+            <GridPane hgap="15.0" vgap="10.0">
+                <columnConstraints>
+                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
+                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
+                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+                
+                <!-- Date -->
+                <VBox spacing="3.0" GridPane.columnIndex="0">
+                    <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Date" />
+                    <DatePicker fx:id="datePicker" style="-fx-font-size: 11px;" />
+                </VBox>
+                
+                <!-- Durée -->
+                <VBox spacing="3.0" GridPane.columnIndex="1">
+                    <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Durée (minutes)" />
+                    <Spinner fx:id="dureeSpinner" prefWidth="150.0" style="-fx-font-size: 11px;" />
+                </VBox>
+                
+                <!-- Type -->
+                <VBox spacing="3.0" GridPane.columnIndex="2">
+                    <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Type de Séance" />
+                    <TextField fx:id="typeField" promptText="Ex: Tactique, Physique, Contrôle" style="-fx-padding: 8px; -fx-font-size: 11px;" />
+                </VBox>
+            </GridPane>
+            
+            <!-- Description -->
+            <VBox spacing="3.0">
+                <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Description" />
+                <TextArea fx:id="descriptionArea" prefHeight="60.0" prefRowCount="3" style="-fx-padding: 8px; -fx-font-size: 11px;" 
+                         wrapText="true" />
+            </VBox>
+            
+            <!-- Button -->
+            <HBox spacing="10.0">
+                <Button fx:id="creerButton" prefHeight="35.0" prefWidth="120.0" 
+                       style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-border-radius: 4;" 
+                       text="✅ Créer" />
+            </HBox>
+        </VBox>
+        
+        <!-- Action Buttons -->
+        <HBox spacing="10.0">
+            <Button fx:id="modifierButton" prefHeight="40.0" prefWidth="120.0" 
+                   style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
+                   text="✏️ Modifier" />
+            <Button fx:id="supprimerButton" prefHeight="40.0" prefWidth="120.0" 
+                   style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
+                   text="🗑️ Supprimer" />
+            <Button fx:id="rafraichirButton" prefHeight="40.0" prefWidth="120.0" 
+                   style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
+                   text="🔄 Rafraichir" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="retourButton" prefHeight="40.0" prefWidth="120.0" 
+                   style="-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
+                   text="◀ Retour" />
+        </HBox>
+        
+        <!-- Training Sessions Table -->
+        <VBox spacing="10.0" style="-fx-padding: 15; -fx-background-color: white; -fx-border-radius: 8; -fx-border-color: #bdc3c7; -fx-border-width: 1;" VBox.vgrow="ALWAYS">
+            <Label style="-fx-text-fill: #1a472a; -fx-font-size: 12px; -fx-font-weight: bold;" text="📋 Calendrier des Séances" />
+            
+            <TableView fx:id="entrainementsTable" prefHeight="400.0" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn prefWidth="100.0" text="Date" fx:id="dateColumn" />
+                    <TableColumn prefWidth="100.0" text="Type" fx:id="typeColumn" />
+                    <TableColumn prefWidth="80.0" text="Durée (min)" fx:id="dureeColumn" />
+                    <TableColumn prefWidth="250.0" text="Description" fx:id="descriptionColumn" />
+                    <TableColumn prefWidth="80.0" text="Participants" fx:id="participantsColumn" />
+                </columns>
+            </TableView>
+        </VBox>
+        
+        <!-- Footer -->
+        <HBox alignment="CENTER" spacing="10.0" style="-fx-padding: 10;">
+            <Label fx:id="statusLabel" style="-fx-text-fill: #7f8c8d; -fx-font-size: 11px;" text="Prêt" />
+        </HBox>
+    </VBox>
+</AnchorPane>

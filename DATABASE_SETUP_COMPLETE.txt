@@ -1,0 +1,197 @@
+╔════════════════════════════════════════════════════════════════╗
+║        CONFIGURATION SQL SERVER - COMPLETÉE AVEC SUCCÈS         ║
+╚════════════════════════════════════════════════════════════════╝
+
+INFORMATIONS IMPORTANTES:
+════════════════════════════════════════════════════════════════
+
+1. BASE DE DONNÉES CRÉÉE: OK
+   - Nom: FootCoachManager
+   - Tables créées: 7 (Coachs, Staffs, Joueurs, Matchs, Entraînements, 
+                       Entrainement_Joueurs, Blessures)
+   - Données insérées: Oui (test data complètes)
+   - Indices créés: Oui (pour performances)
+
+2. DONNÉES DE TEST INSÉRÉES:
+   - Coaches: 3
+   - Staff: 3
+   - Joueurs: 14 (gardiens, défenseurs, milieux, attaquants)
+   - Matchs: 5 (planifiés et terminés)
+   - Entraînements: 4 sessions
+   - Blessures: 3 en suivi
+   - Participants: 19 associations joueur-entraînement
+
+3. CONFIGURATION JAVA MISE À JOUR:
+   Fichier: src/main/java/com/footcoach/dao/DatabaseConnection.java
+   
+   Nouvelle configuration:
+   - CONNECTION_STRING: jdbc:sqlserver://DESKTOP-1N9FJ97;databaseName=FootCoachManager;integratedSecurity=true;trustServerCertificate=true;
+   - Authentification: Windows intégrée (Trusted Connection = True)
+   - USER: null (pas nécessaire avec Windows Auth)
+   - PASSWORD: null (pas nécessaire avec Windows Auth)
+   
+   Driver JDBC: mssql-jdbc 11.2.3.jre17 (compatible Java 17)
+
+4. PARAMÈTRES DE CONNEXION:
+   
+   Pour Windows Authentication (ACTUEL):
+   ├─ Server: DESKTOP-1N9FJ97
+   ├─ Database: FootCoachManager
+   ├─ integratedSecurity: true
+   └─ trustServerCertificate: true
+   
+   Alternative - Si vous utilisez l'authentification SQL Server (sa):
+   ├─ USER: sa
+   ├─ PASSWORD: [votre mot de passe]
+   └─ Décommenter les lignes marquées dans DatabaseConnection.java
+
+════════════════════════════════════════════════════════════════
+COMMENT LANCER L'APPLICATION:
+════════════════════════════════════════════════════════════════
+
+OPTION 1 - BATCH (RECOMMANDÉE - Plus simple):
+   Commande: .\run.bat
+   Ou: Double-cliquez sur run.bat
+   Temps: ~30-40 secondes
+
+OPTION 2 - POWERSHELL:
+   Commande: powershell -ExecutionPolicy Bypass -File run.ps1
+   Temps: ~30-40 secondes
+
+OPTION 3 - MAVEN:
+   Commande: mvn javafx:run
+   Temps: ~30-40 secondes + compilation
+
+OPTION 4 - JAR DIRECT (Plus rapide si déjà compilé):
+   Commande: java -jar target/FootCoachManager-1.0.0.jar
+   Temps: ~3-5 secondes
+
+════════════════════════════════════════════════════════════════
+IDENTIFIANTS DE TEST:
+════════════════════════════════════════════════════════════════
+
+Email:    jean.dupont@footcoach.com
+Password: pass123
+
+Ces identifiants correspondent à Coach #1 (Jean Dupont) dans la BDD.
+
+════════════════════════════════════════════════════════════════
+SI ERREUR DE CONNEXION:
+════════════════════════════════════════════════════════════════
+
+1. Vérifier que SQL Server est en cours d'exécution
+   - Services → SQL Server (MSSQLSERVER)
+   - Ou: SQL Server Management Studio
+
+2. Vérifier que la base 'FootCoachManager' existe
+   - SQL Server Management Studio → Databases
+   - Ou: Query: SELECT name FROM sys.databases WHERE name='FootCoachManager'
+
+3. Vérifier que l'authentification Windows est active
+   - SQL Server Management Studio → Server Properties
+   - Authentication: SQL Server and Windows Authentication mode
+
+4. Si vous utilisez l'authentification 'sa' au lieu de Windows:
+   a) Modifier DatabaseConnection.java (lignes 14-27)
+   b) Décommenter les lignes de configuration SQL Server
+   c) Ajouter votre mot de passe sa
+   d) Recompiler: mvn clean compile
+
+5. Vérifier les permissions d'accès à la base
+   - User doit avoir au minimum: db_reader, db_writer
+
+════════════════════════════════════════════════════════════════
+PROCHAINES ÉTAPES:
+════════════════════════════════════════════════════════════════
+
+1. Lancer l'application avec: .\run.bat
+2. Se connecter avec: jean.dupont@footcoach.com / pass123
+3. Tester les modules:
+   - Gestion Joueurs (CRUD sur la liste de 14 joueurs)
+   - Gestion Matchs (5 matchs disponibles)
+   - Gestion Entraînements (4 sessions)
+   - Suivi Blessures (3 blessures)
+   - Analyses et recommandations
+   - Dashboard avec statistiques
+
+════════════════════════════════════════════════════════════════
+STRUCTURE DE LA BASE DE DONNÉES:
+════════════════════════════════════════════════════════════════
+
+Coachs
+├─ idCoach (PK)
+├─ nom, prenom
+├─ email (unique), telephone
+├─ motDePasse
+├─ experience, licence
+└─ dateCreation
+
+Staffs
+├─ idStaff (PK)
+├─ nom, prenom
+├─ email (unique), telephone
+├─ motDePasse
+├─ role, specialite
+└─ dateCreation
+
+Joueurs
+├─ idJoueur (PK)
+├─ nom, prenom
+├─ age (16-50), poste, numero (1-99)
+├─ buts, passes, cartons, minutesJouees
+├─ forme (0-10), statut
+├─ dateNaissance, dateCreation
+└─ INDEX: poste, statut, numero
+
+Matchs
+├─ idMatch (PK)
+├─ date, heure, adversaire, lieu
+├─ scoreEquipe, scoreAdversaire (0+)
+├─ statut (Prévu/Terminé/Reporté)
+├─ dateCreation
+└─ INDEX: date, statut
+
+Entrainements
+├─ idEntrainement (PK)
+├─ date, heure, type, duree (>0)
+├─ lieu, description
+├─ statut (Planifié/Effectué)
+├─ dateCreation
+└─ INDEX: date, type, statut
+
+Entrainement_Joueurs
+├─ idEntrainement (FK)
+├─ idJoueur (FK)
+├─ datePresence
+└─ PK: (idEntrainement, idJoueur)
+
+Blessures
+├─ idBlessure (PK)
+├─ idJoueur (FK)
+├─ type, zone
+├─ dateDebut, dateRetourEstimee, dateRetourReel
+├─ description, medecin
+├─ gravite (1-5), statut (Actuelle/Guérie)
+├─ dateCreation
+└─ INDEX: idJoueur, statut, dateDebut
+
+════════════════════════════════════════════════════════════════
+FICHIERS MODIFIÉS:
+════════════════════════════════════════════════════════════════
+
+1. DatabaseConnection.java
+   - Configuration SQL Server mise à jour
+   - Authentification Windows intégrée activée
+   - Gestion améliorée des erreurs de connexion
+   - Recompilé et testé: OK
+
+════════════════════════════════════════════════════════════════
+STATUT FINAL: PRÊT À TESTER
+════════════════════════════════════════════════════════════════
+
+L'application est complètement configurée et prête à être lancée.
+Toutes les données de test sont présentes dans la base de données.
+Vous pouvez commencer le test avec: .\run.bat
+
+Bonne chance!
+════════════════════════════════════════════════════════════════
