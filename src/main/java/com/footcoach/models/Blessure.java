@@ -1,195 +1,161 @@
 package com.footcoach.models;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 /**
- * Classe représentant une Blessure d'un Joueur dans le système
+ * Classe représentant une Blessure
+ * Alignée avec la table blessure de la base de données
  */
 public class Blessure {
-    
-    private String idBlessure;
+
+    private int idBles; // AUTO_INCREMENT (id_bles)
+    private int idJoueur; // FK vers joueur.id_joueur
+    private String type;
+    private LocalDateTime dateRetour;
+    private String statut; // active, guérie
+    private int idStaff; // FK vers staff.id_staff
+    private LocalDateTime dateCreation;
+
+    // Variables non-BD (transients)
     private Joueur joueur;
-    private String type; // Musculaire, Articulaire, Traumatique, Autre
-    private String zone; // Genou, Cheville, Épaule, Dos, etc.
-    private LocalDate dateDebut;
-    private LocalDate dateRetourEstimee;
-    private LocalDate dateRetourReel;
-    private String statut; // Actuelle, Guérie, Chronicisée
-    private String description;
-    private String medecin;
-    private int gravite; // 1-5 (1: léger, 5: grave)
-    
+    private Staff staff;
+
     // ========== CONSTRUCTEURS ==========
-    
+
     public Blessure() {
-        this.dateDebut = LocalDate.now();
-        this.statut = "Actuelle";
+        this.statut = "active";
+        this.dateCreation = LocalDateTime.now();
     }
-    
-    public Blessure(String idBlessure, Joueur joueur, String type, String zone, 
-                   LocalDate dateRetourEstimee, String description) {
+
+    public Blessure(int idJoueur, String type, LocalDateTime dateRetour) {
         this();
-        this.idBlessure = idBlessure;
-        this.joueur = joueur;
+        this.idJoueur = idJoueur;
         this.type = type;
-        this.zone = zone;
-        this.dateRetourEstimee = dateRetourEstimee;
-        this.description = description;
+        this.dateRetour = dateRetour;
     }
-    
+
+    public Blessure(int idBles, int idJoueur, String type, LocalDateTime dateRetour,
+            String statut, int idStaff, LocalDateTime dateCreation) {
+        this.idBles = idBles;
+        this.idJoueur = idJoueur;
+        this.type = type;
+        this.dateRetour = dateRetour;
+        this.statut = statut;
+        this.idStaff = idStaff;
+        this.dateCreation = dateCreation;
+    }
+
     // ========== MÉTHODES MÉTIER ==========
-    
-    public void enregistrerBlessure() {
-        if (joueur != null) {
-            joueur.enregistrerBlessure();
-        }
-        this.statut = "Actuelle";
-        System.out.println("Blessure enregistrée pour " + joueur.getNomComplet());
-    }
-    
-    public void actualisarBlessure(String newDescription, LocalDate newDateRetour, int newGravite) {
-        this.description = newDescription;
-        this.dateRetourEstimee = newDateRetour;
-        this.gravite = newGravite;
-        System.out.println("Blessure actualisée");
-    }
-    
-    public void notifierRetour() {
-        if (joueur != null && dateRetourReel != null) {
-            joueur.retourDisponible();
-            this.statut = "Guérie";
-            System.out.println("Retour confirmé: " + joueur.getNomComplet() + " est disponible");
-        }
-    }
-    
-    public void enregistrerRetour(LocalDate dateRetour) {
-        this.dateRetourReel = dateRetour;
-        notifierRetour();
-    }
-    
+
     public int getJoursRestants() {
-        if (dateRetourEstimee != null) {
-            return (int) java.time.temporal.ChronoUnit.DAYS.between(
-                LocalDate.now(), dateRetourEstimee);
+        if (dateRetour != null && "active".equals(statut)) {
+            return (int) ChronoUnit.DAYS.between(LocalDateTime.now(), dateRetour);
         }
-        return -1;
+        return 0;
     }
-    
-    public boolean isEnCours() {
-        return "Actuelle".equals(statut);
+
+    public boolean isActive() {
+        return "active".equals(statut);
     }
-    
-    public void afficherDetailsBlesse() {
-        System.out.println("=== Détails Blessure ===");
-        if (joueur != null) {
-            System.out.println("Joueur: " + joueur.getNomComplet());
-        }
+
+    public void guerir() {
+        this.statut = "guérie";
+        System.out.println("Blessure du joueur ID " + idJoueur + " guérie");
+    }
+
+    public void afficherDetails() {
+        System.out.println("=== Blessure ===");
+        System.out.println("ID: " + idBles);
+        System.out.println("Joueur ID: " + idJoueur);
         System.out.println("Type: " + type);
-        System.out.println("Zone: " + zone);
-        System.out.println("Date début: " + dateDebut);
-        System.out.println("Retour estimé: " + dateRetourEstimee);
-        System.out.println("Gravité: " + gravite + "/5");
+        System.out.println("Date retour: " + dateRetour);
+        System.out.println("Jours restants: " + getJoursRestants());
         System.out.println("Statut: " + statut);
     }
-    
+
     // ========== GETTERS & SETTERS ==========
-    
-    public String getIdBlessure() {
-        return idBlessure;
+
+    public int getIdBles() {
+        return idBles;
     }
-    
-    public void setIdBlessure(String idBlessure) {
-        this.idBlessure = idBlessure;
+
+    public void setIdBles(int idBles) {
+        this.idBles = idBles;
     }
-    
-    public Joueur getJoueur() {
-        return joueur;
+
+    public int getIdJoueur() {
+        return idJoueur;
     }
-    
-    public void setJoueur(Joueur joueur) {
-        this.joueur = joueur;
+
+    public void setIdJoueur(int idJoueur) {
+        this.idJoueur = idJoueur;
     }
-    
+
     public String getType() {
         return type;
     }
-    
+
     public void setType(String type) {
         this.type = type;
     }
-    
-    public String getZone() {
-        return zone;
+
+    public LocalDateTime getDateRetour() {
+        return dateRetour;
     }
-    
-    public void setZone(String zone) {
-        this.zone = zone;
+
+    public void setDateRetour(LocalDateTime dateRetour) {
+        this.dateRetour = dateRetour;
     }
-    
-    public LocalDate getDateDebut() {
-        return dateDebut;
-    }
-    
-    public void setDateDebut(LocalDate dateDebut) {
-        this.dateDebut = dateDebut;
-    }
-    
-    public LocalDate getDateRetourEstimee() {
-        return dateRetourEstimee;
-    }
-    
-    public void setDateRetourEstimee(LocalDate dateRetourEstimee) {
-        this.dateRetourEstimee = dateRetourEstimee;
-    }
-    
-    public LocalDate getDateRetourReel() {
-        return dateRetourReel;
-    }
-    
-    public void setDateRetourReel(LocalDate dateRetourReel) {
-        this.dateRetourReel = dateRetourReel;
-    }
-    
+
     public String getStatut() {
         return statut;
     }
-    
+
     public void setStatut(String statut) {
         this.statut = statut;
     }
-    
-    public String getDescription() {
-        return description;
+
+    public int getIdStaff() {
+        return idStaff;
     }
-    
-    public void setDescription(String description) {
-        this.description = description;
+
+    public void setIdStaff(int idStaff) {
+        this.idStaff = idStaff;
     }
-    
-    public String getMedecin() {
-        return medecin;
+
+    public LocalDateTime getDateCreation() {
+        return dateCreation;
     }
-    
-    public void setMedecin(String medecin) {
-        this.medecin = medecin;
+
+    public void setDateCreation(LocalDateTime dateCreation) {
+        this.dateCreation = dateCreation;
     }
-    
-    public int getGravite() {
-        return gravite;
+
+    public Joueur getJoueur() {
+        return joueur;
     }
-    
-    public void setGravite(int gravite) {
-        this.gravite = Math.max(1, Math.min(5, gravite));
+
+    public void setJoueur(Joueur joueur) {
+        this.joueur = joueur;
     }
-    
+
+    public Staff getStaff() {
+        return staff;
+    }
+
+    public void setStaff(Staff staff) {
+        this.staff = staff;
+    }
+
     @Override
     public String toString() {
         return "Blessure{" +
-                "idBlessure='" + idBlessure + '\'' +
-                ", joueur=" + (joueur != null ? joueur.getNomComplet() : "null") +
+                "idBles=" + idBles +
+                ", idJoueur=" + idJoueur +
                 ", type='" + type + '\'' +
-                ", zone='" + zone + '\'' +
                 ", statut='" + statut + '\'' +
+                ", dateRetour=" + dateRetour +
                 '}';
     }
 }

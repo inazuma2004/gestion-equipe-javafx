@@ -42,19 +42,24 @@ public class SceneManager {
      */
     private Scene loadScene(String fxmlFileName) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(FXML_PATH + fxmlFileName)
-            );
+            java.net.URL fxmlUrl = getClass().getResource(FXML_PATH + fxmlFileName);
+            if (fxmlUrl == null) {
+                System.err.println("✗ FXML non trouvé: " + FXML_PATH + fxmlFileName + " - Vérifiez le chemin et que le fichier est dans /resources/views/");
+                return null;
+            }
+
+            FXMLLoader loader = new FXMLLoader(fxmlUrl);
             AnchorPane root = loader.load();
-            
-            // Ajouter les feuilles CSS
-            String css1 = getClass().getResource("/css/styles.css").toExternalForm();
-            String css2 = getClass().getResource("/css/animations.css").toExternalForm();
-            
+
+            // Ajouter les feuilles CSS si présentes
             Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
-            scene.getStylesheets().add(css1);
-            scene.getStylesheets().add(css2);
-            
+            java.net.URL cssUrl1 = getClass().getResource("/css/styles.css");
+            java.net.URL cssUrl2 = getClass().getResource("/css/animations.css");
+            if (cssUrl1 != null) scene.getStylesheets().add(cssUrl1.toExternalForm());
+            else System.err.println("! CSS manquant: /css/styles.css");
+            if (cssUrl2 != null) scene.getStylesheets().add(cssUrl2.toExternalForm());
+            else System.err.println("! CSS manquant: /css/animations.css");
+
             return scene;
         } catch (IOException e) {
             System.err.println("✗ Erreur lors du chargement de la scène: " + fxmlFileName);
@@ -88,6 +93,13 @@ public class SceneManager {
      */
     public void showDashboard() {
         switchScene("dashboard.fxml", "FootCoach Manager - Dashboard");
+    }
+
+    /**
+     * Affiche le Dashboard Admin
+     */
+    public void showAdminDashboard() {
+        switchScene("adminDashboard.fxml", "FootCoach Manager - Administration");
     }
     
     /**

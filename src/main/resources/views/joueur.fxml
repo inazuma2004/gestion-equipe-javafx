@@ -1,115 +1,209 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Spinner?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" style="-fx-background-color: #f5f5f5;" 
+<AnchorPane styleClass="dark-bg" stylesheets="@../css/styles.css"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
             fx:controller="com.footcoach.controllers.JoueurController">
             
-    <VBox prefHeight="800.0" prefWidth="1200.0" spacing="15.0" style="-fx-padding: 20;">
+    <ScrollPane fitToWidth="true" fitToHeight="true" 
+                AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" 
+                AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <content>
+    <BorderPane>
         
-        <!-- Header -->
-        <VBox spacing="5.0" style="-fx-background-color: linear-gradient(to right, #1a472a, #2d5a3d); -fx-padding: 20; -fx-border-radius: 8;">
-            <Label style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold;" text="👥 Gestion des Joueurs" />
-            <Label style="-fx-text-fill: #ecf0f1; -fx-font-size: 12px;" text="Gérez votre effectif: ajoutez, modifiez, supprimez des joueurs" />
-        </VBox>
-        
-        <!-- Filters and Search -->
-        <VBox spacing="10.0" style="-fx-background-color: white; -fx-padding: 15; -fx-border-radius: 8; -fx-border-color: #bdc3c7; -fx-border-width: 1;">
-            <Label style="-fx-text-fill: #1a472a; -fx-font-size: 12px; -fx-font-weight: bold;" text="🔍 Recherche et Filtres" />
-            
-            <GridPane hgap="15.0" vgap="10.0">
-                <columnConstraints>
-                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                    <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                </columnConstraints>
+        <!-- TOP: Header + Filters -->
+        <top>
+            <VBox spacing="0">
+                <!-- Header Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: linear-gradient(to right, #1a472a, #2d5a3d); -fx-padding: 12 20;">
+                    <Label text="👥" style="-fx-font-size: 24px;"/>
+                    <VBox spacing="2">
+                        <Label text="Gestion des Joueurs" style="-fx-text-fill: #d4af37; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <Label text="Gérez votre effectif complet" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="retourButton" text="◀ Retour" styleClass="btn-secondary" style="-fx-padding: 8 20;"/>
+                </HBox>
                 
-                <!-- Search Field -->
-                <VBox spacing="3.0" GridPane.columnIndex="0">
-                    <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Rechercher" />
-                    <TextField fx:id="searchField" style="-fx-padding: 8px; -fx-font-size: 11px;" promptText="Nom ou numéro..." />
+                <!-- Toolbar: Actions + Filters -->
+                <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #1a1a1a; -fx-padding: 10 20;">
+                    <!-- Action Buttons Group -->
+                    <Button fx:id="ajouterButton" text="➕ Ajouter" styleClass="btn-success" style="-fx-padding: 8 16;"/>
+                    <Button fx:id="modifierButton" text="✏️ Modifier" styleClass="btn-warning" style="-fx-padding: 8 16;"/>
+                    <Button fx:id="supprimerButton" text="🗑️ Supprimer" styleClass="btn-danger" style="-fx-padding: 8 16;"/>
+                    <Separator orientation="VERTICAL" style="-fx-padding: 0 10;"/>
+                    <Button fx:id="rafraichirButton" text="🔄" styleClass="btn-secondary" style="-fx-padding: 8 12;"/>
+                    
+                    <Region HBox.hgrow="ALWAYS"/>
+                    
+                    <!-- Filters -->
+                    <!-- Filters -->
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher..." prefWidth="180" style="-fx-padding: 8;"/>
+                </HBox>
+            </VBox>
+        </top>
+        
+        <!-- CENTER: Main Content -->
+        <center>
+            <HBox spacing="0" style="-fx-padding: 15;">
+                
+                <!-- Left Panel: Form (collapsible width) -->
+                <VBox spacing="12" style="-fx-background-color: #1e1e1e; -fx-padding: 15; -fx-background-radius: 8; -fx-min-width: 280; -fx-max-width: 320;">
+                    <Label text="📝 Détails du Joueur" style="-fx-text-fill: #d4af37; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                    <Separator/>
+                    
+                    <VBox spacing="4">
+                        <Label text="Nom" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                        <TextField fx:id="nomField" promptText="Nom"/>
+                    </VBox>
+                    
+                    <VBox spacing="4">
+                        <Label text="Prénom" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                        <TextField fx:id="prenomField" promptText="Prénom"/>
+                    </VBox>
+                    
+                    <HBox spacing="10">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Âge" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                            <Spinner fx:id="ageSpinner"/>
+                        </VBox>
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="N°" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                            <Spinner fx:id="numeroSpinner"/>
+                        </VBox>
+                    </HBox>
+                    
+                    <VBox spacing="4">
+                        <Label text="Poste" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                        <ComboBox fx:id="posteFormCombo" promptText="Sélectionner..." maxWidth="Infinity"/>
+                    </VBox>
+                    
+                    <VBox spacing="4">
+                        <Label text="Statut" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                        <ComboBox fx:id="statutFormCombo" promptText="Sélectionner..." maxWidth="Infinity"/>
+                    </VBox>
+                    
+                    <HBox alignment="CENTER_RIGHT">
+                        <Button fx:id="viderButton" text="🧹 Vider" style="-fx-background-color: #555; -fx-text-fill: white; -fx-font-size: 10px;"/>
+                    </HBox>
+
+                    <VBox spacing="4" style="-fx-padding: 10 0 0 0;">
+                        <Label text="📊 Statistiques (Modifiable)" style="-fx-text-fill: #d4af37; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <Separator/>
+                        
+                        <HBox spacing="10">
+                            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                <Label text="Buts" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                                <Spinner fx:id="butsSpinner" editable="true" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                <Label text="Passes" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                                <Spinner fx:id="passesSpinner" editable="true" maxWidth="Infinity"/>
+                            </VBox>
+                        </HBox>
+                        
+                        <!-- Goalkeeper Specific -->
+                        <HBox spacing="10">
+                            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                <Label text="Clean Sheets" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                                <Spinner fx:id="cleanSheetsSpinner" editable="true" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                <Label text="Saves" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                                <Spinner fx:id="savesSpinner" editable="true" maxWidth="Infinity"/>
+                            </VBox>
+                        </HBox>
+                        
+                        <VBox spacing="2">
+                            <Label text="Forme (Auto)" style="-fx-text-fill: #808080; -fx-font-size: 10px;"/>
+                            <TextField fx:id="formeField" editable="false" style="-fx-background-color: #2a2a2a; -fx-text-fill: #00ff00;"/>
+                        </VBox>
+                        
+                        <Button fx:id="saveStatsButton" text="💾 Sauvegarder Stats" style="-fx-background-color: #d4af37; -fx-text-fill: black; -fx-font-weight: bold; -fx-font-size: 11px;" maxWidth="Infinity"/>
+                    </VBox>
+                    
+                    <Region VBox.vgrow="ALWAYS"/>
                 </VBox>
                 
-                <!-- Poste Filter -->
-                <VBox spacing="3.0" GridPane.columnIndex="1">
-                    <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Poste" />
-                    <ComboBox fx:id="posteCombo" prefWidth="150.0" style="-fx-font-size: 11px;" 
-                             promptText="Tous les postes" />
-                </VBox>
+                <!-- Spacer -->
+                <Region prefWidth="15"/>
                 
-                <!-- Statut Filter -->
-                <VBox spacing="3.0" GridPane.columnIndex="2">
-                    <Label style="-fx-font-size: 11px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;" text="Statut" />
-                    <ComboBox fx:id="statutCombo" prefWidth="150.0" style="-fx-font-size: 11px;" 
-                             promptText="Tous les statuts" />
+                <!-- Right Panel: Table (expands) -->
+                <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 15; -fx-background-radius: 8;">
+                    
+                    <!-- Section Joueurs de Champ -->
+                    <VBox spacing="5" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT">
+                             <Label text="⚽ Joueurs de Champ" style="-fx-text-fill: #d4af37; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                             <Region HBox.hgrow="ALWAYS"/>
+                             <Label fx:id="joueursLabel" text="0 joueur(s)" style="-fx-text-fill: #606060; -fx-font-size: 11px;"/>
+                        </HBox>
+                        <TableView fx:id="joueursTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn prefWidth="40" text="N°" fx:id="numeroColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="110" text="Nom" fx:id="nomColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="110" text="Prénom" fx:id="prenomColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="40" text="Âge" fx:id="ageColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="80" text="Poste" fx:id="posteColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="50" text="Buts" fx:id="butsColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="50" text="Pas." fx:id="passesColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="50" text="For." fx:id="formeColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="70" text="Statut" fx:id="statutColumn" style="-fx-alignment: CENTER;"/>
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+                    
+                    <Separator/>
+
+                    <!-- Section Gardiens -->
+                    <VBox spacing="5" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT">
+                             <Label text="🧤 Gardiens de But" style="-fx-text-fill: #d4af37; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+                             <Region HBox.hgrow="ALWAYS"/>
+                             <Label fx:id="gardiensLabel" text="0 gardien(s)" style="-fx-text-fill: #606060; -fx-font-size: 11px;"/>
+                        </HBox>
+                        <TableView fx:id="gardiensTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn prefWidth="40" text="N°" fx:id="gNumeroColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="110" text="Nom" fx:id="gNomColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="110" text="Prénom" fx:id="gPrenomColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="40" text="Âge" fx:id="gAgeColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="60" text="Min." fx:id="gMinutesColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="50" text="CS" fx:id="cleanSheetsColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="50" text="Sav." fx:id="savesColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="50" text="For." fx:id="gFormeColumn" style="-fx-alignment: CENTER;"/>
+                                <TableColumn prefWidth="70" text="Statut" fx:id="gStatutColumn" style="-fx-alignment: CENTER;"/>
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+
                 </VBox>
-                
-                <!-- Filter Button -->
-                <VBox spacing="3.0" alignment="CENTER" GridPane.columnIndex="3">
-                    <Button fx:id="filterButton" prefHeight="35.0" 
-                           style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-border-radius: 4;" 
-                           text="🔎 Filtrer" />
-                </VBox>
-            </GridPane>
-        </VBox>
-        
-        <!-- Action Buttons -->
-        <HBox spacing="10.0">
-            <Button fx:id="ajouterButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="➕ Ajouter" />
-            <Button fx:id="modifierButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="✏️ Modifier" />
-            <Button fx:id="supprimerButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="🗑️ Supprimer" />
-            <Button fx:id="rafraichirButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="🔄 Rafraichir" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Button fx:id="retourButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="◀ Retour" />
-        </HBox>
-        
-        <!-- Players Table -->
-        <VBox spacing="10.0" style="-fx-padding: 15; -fx-background-color: white; -fx-border-radius: 8; -fx-border-color: #bdc3c7; -fx-border-width: 1;" VBox.vgrow="ALWAYS">
-            <Label style="-fx-text-fill: #1a472a; -fx-font-size: 12px; -fx-font-weight: bold;" text="📋 Liste des Joueurs" />
-            
-            <TableView fx:id="joueursTable" prefHeight="400.0" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn prefWidth="50.0" text="N°" fx:id="numeroColumn" />
-                    <TableColumn prefWidth="100.0" text="Nom" fx:id="nomColumn" />
-                    <TableColumn prefWidth="100.0" text="Prénom" fx:id="prenomColumn" />
-                    <TableColumn prefWidth="60.0" text="Âge" fx:id="ageColumn" />
-                    <TableColumn prefWidth="80.0" text="Poste" fx:id="posteColumn" />
-                    <TableColumn prefWidth="70.0" text="Buts" fx:id="butsColumn" />
-                    <TableColumn prefWidth="70.0" text="Passes" fx:id="passesColumn" />
-                    <TableColumn prefWidth="70.0" text="Forme" fx:id="formeColumn" />
-                    <TableColumn prefWidth="80.0" text="Statut" fx:id="statutColumn" />
-                </columns>
-            </TableView>
-        </VBox>
-        
-        <!-- Footer -->
-        <HBox alignment="CENTER" spacing="10.0" style="-fx-padding: 10;">
-            <Label fx:id="statusLabel" style="-fx-text-fill: #7f8c8d; -fx-font-size: 11px;" text="Prêt" />
-        </HBox>
-    </VBox>
+            </HBox>
+        </center>
+    </BorderPane>
+        </content>
+    </ScrollPane>
 </AnchorPane>

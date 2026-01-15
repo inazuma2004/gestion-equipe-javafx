@@ -77,12 +77,16 @@ public class LoginController {
             if (authService.login(email, password)) {
                 // Connexion réussie
                 afficherSucces();
-                // Rediriger vers le dashboard après un court délai
+                // Rediriger selon le rôle
                 new Thread(() -> {
                     try {
                         Thread.sleep(500);
                         javafx.application.Platform.runLater(() -> {
-                            sceneManager.showDashboard();
+                            if (authService.isAdmin()) {
+                                sceneManager.showAdminDashboard();
+                            } else {
+                                sceneManager.showDashboard();
+                            }
                         });
                     } catch (InterruptedException e) {
                         e.printStackTrace();

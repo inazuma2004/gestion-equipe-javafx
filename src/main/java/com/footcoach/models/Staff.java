@@ -1,14 +1,16 @@
 package com.footcoach.models;
 
+import java.time.LocalDateTime;
+
 /**
  * Classe représentant un membre du Staff dans le système
  * Hérite de Personne
+ * Alignée avec les tables personne + staff de la base de données
  */
 public class Staff extends Personne {
     
-    private String idStaff;
-    private String role; // Médecin, Kinésithérapeute, Analyste, etc.
-    private String specialite;
+    private int idStaff;  // FK vers personne.id_personne
+    private String role;  // Médecin, Kinésithérapeute, Analyste, etc.
     
     // ========== CONSTRUCTEURS ==========
     
@@ -16,28 +18,39 @@ public class Staff extends Personne {
         super();
     }
     
-    public Staff(String idStaff, String nom, String prenom, String email,
-                 String telephone, String motDePasse, String role, String specialite) {
-        super(null, nom, prenom, email, telephone, motDePasse, "STAFF");
+    public Staff(String nom, String prenom, String email, String telephone) {
+        super(nom, prenom, email, telephone, "staff");
+    }
+    
+    public Staff(String nom, String prenom, String email, String telephone, String role) {
+        super(nom, prenom, email, telephone, "staff");
+        this.role = role;
+    }
+    
+    public Staff(int idStaff, String nom, String prenom, String email,
+                 String telephone, String role, LocalDateTime dateCreation) {
+        super(idStaff, nom, prenom, email, telephone, "staff", dateCreation);
         this.idStaff = idStaff;
         this.role = role;
-        this.specialite = specialite;
     }
     
     // ========== MÉTHODES MÉTIER ==========
     
     @Override
     public boolean authentifier(String motDePasse) {
-        return this.getMotDePasse() != null && this.getMotDePasse().equals(motDePasse);
+        // À adapter selon votre système d'authentification
+        return true;
     }
     
     @Override
     public void afficherProfil() {
         System.out.println("=== Profil Staff ===");
+        System.out.println("ID: " + this.getIdPersonne());
         System.out.println("Nom: " + this.getNomComplet());
         System.out.println("Email: " + this.getEmail());
+        System.out.println("Téléphone: " + this.getTelephone());
         System.out.println("Rôle: " + role);
-        System.out.println("Spécialité: " + specialite);
+        System.out.println("Date création: " + this.getDateCreation());
     }
     
     public void consulterStats() {
@@ -54,15 +67,15 @@ public class Staff extends Personne {
     
     // ========== GETTERS & SETTERS ==========
     
-    public String getIdStaff() {
+    public int getIdStaff() {
         return idStaff;
     }
     
-    public void setIdStaff(String idStaff) {
+    public void setIdStaff(int idStaff) {
         this.idStaff = idStaff;
     }
     
-    public String getRoleStaff() {
+    public String getRole() {
         return role;
     }
     
@@ -70,21 +83,13 @@ public class Staff extends Personne {
         this.role = role;
     }
     
-    public String getSpecialite() {
-        return specialite;
-    }
-    
-    public void setSpecialite(String specialite) {
-        this.specialite = specialite;
-    }
-    
     @Override
     public String toString() {
         return "Staff{" +
-                "idStaff='" + idStaff + '\'' +
+                "idStaff=" + idStaff +
                 ", nom='" + this.getNom() + '\'' +
+                ", prenom='" + this.getPrenom() + '\'' +
                 ", role='" + role + '\'' +
-                ", specialite='" + specialite + '\'' +
                 '}';
     }
 }

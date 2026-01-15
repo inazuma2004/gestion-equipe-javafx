@@ -1,182 +1,255 @@
 package com.footcoach.dao;
 
+import com.footcoach.config.ConnectionPoolManager;
 import com.footcoach.models.Entrainement;
-import com.footcoach.models.Joueur;
 import java.sql.*;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
  * DAO pour la gestion des Entraînements
+ * Utilise le pool de connexions
  */
 public class EntrainementDAO implements IDAO<Entrainement> {
-    
-    private DatabaseConnection dbConnection;
-    private JoueurDAO joueurDAO;
-    
+
+    private static final Logger LOGGER = Logger.getLogger(EntrainementDAO.class.getName());
+    private final ConnectionPoolManager poolManager;
+
     public EntrainementDAO() {
-        this.dbConnection = DatabaseConnection.getInstance();
-        this.joueurDAO = new JoueurDAO();
+        this.poolManager = ConnectionPoolManager.getInstance();
     }
-    
+
     @Override
     public void create(Entrainement entrainement) {
-        String query = "INSERT INTO Entrainements (idEntrainement, date, heure, type, duree, lieu, description, statut) " +
-                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, entrainement.getIdEntrainement());
-            pstmt.setDate(2, Date.valueOf(entrainement.getDate()));
-            pstmt.setTime(3, Time.valueOf(entrainement.getHeure()));
-            pstmt.setString(4, entrainement.getType());
-            pstmt.setInt(5, entrainement.getDuree());
-            pstmt.setString(6, entrainement.getLieu());
-            pstmt.setString(7, entrainement.getDescription());
-            pstmt.setString(8, entrainement.getStatut());
-            
-            pstmt.executeUpdate();
-            System.out.println("✓ Entraînement créé");
-        } catch (SQLException e) {
-            System.err.println("✗ Erreur lors de la création de l'entraînement");
-            e.printStackTrace();
-        }
-    }
-    
-    @Override
-    public Entrainement getById(String id) {
-        String query = "SELECT * FROM Entrainements WHERE idEntrainement = ?";
-        Entrainement entrainement = null;
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, id);
-            ResultSet rs = pstmt.executeQuery();
-            
-            if (rs.next()) {
-                entrainement = mapResultSetToEntrainement(rs);
-                // Charger les participants
-                entrainement.setParticipants(getParticipants(id));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return entrainement;
-    }
-    
-    @Override
-    public List<Entrainement> getAll() {
-        String query = "SELECT * FROM Entrainements ORDER BY dateEntrainement DESC";
-        List<Entrainement> entrainements = new ArrayList<>();
-        
-        try (Statement stmt = dbConnection.getConnection().createStatement()) {
-            ResultSet rs = stmt.executeQuery(query);
-            
-            while (rs.next()) {
-                Entrainement e = mapResultSetToEntrainement(rs);
-                e.setParticipants(getParticipants(e.getIdEntrainement()));
-                entrainements.add(e);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return entrainements;
-    }
-    
-    @Override
-    public void update(Entrainement entrainement) {
-        String query = "UPDATE Entrainements SET dateEntrainement = ?, heure = ?, type = ?, duree = ?, " +
-                      "lieu = ?, theme = ? WHERE idEntrainement = ?";
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setDate(1, Date.valueOf(entrainement.getDate()));
-            pstmt.setTime(2, Time.valueOf(entrainement.getHeure()));
-            pstmt.setString(3, entrainement.getType());
-            pstmt.setInt(4, entrainement.getDuree());
-            pstmt.setString(5, entrainement.getLieu());
-            pstmt.setString(6, entrainement.getDescription());
-            pstmt.setString(7, entrainement.getStatut());
-            pstmt.setString(8, entrainement.getIdEntrainement());
-            
-            pstmt.executeUpdate();
-            System.out.println("✓ Entraînement mis à jour");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-    
-    @Override
-    public void delete(String id) {
-        String queryDeleteParticipants = "DELETE FROM Entrainement_Joueurs WHERE idEntrainement = ?";
-        String queryDelete = "DELETE FROM Entrainements WHERE idEntrainement = ?";
-        
-        try (PreparedStatement pstmt1 = dbConnection.getConnection().prepareStatement(queryDeleteParticipants)) {
-            pstmt1.setString(1, id);
-            pstmt1.executeUpdate();
-            
-            try (PreparedStatement pstmt2 = dbConnection.getConnection().prepareStatement(queryDelete)) {
-                pstmt2.setString(1, id);
-                pstmt2.executeUpdate();
-                System.out.println("✓ Entraînement supprimé");
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-    
-    /**
-     * Ajoute un participant à un entraînement
-     */
-    public void ajouterParticipant(String idEntrainement, String idJoueur) {
-        String query = "INSERT INTO Entrainement_Joueurs (idEntrainement, idJoueur) VALUES (?, ?)";
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, idEntrainement);
-            pstmt.setString(2, idJoueur);
-            pstmt.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-    
-    /**
-     * Récupère les participants d'un entraînement
-     */
-    public List<Joueur> getParticipants(String idEntrainement) {
-        String query = "SELECT j.* FROM Joueurs j " +
-                      "INNER JOIN Entrainement_Joueurs ej ON j.idJoueur = ej.idJoueur " +
-                      "WHERE ej.idEntrainement = ?";
-        List<Joueur> joueurs = new ArrayList<>();
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, idEntrainement);
-            ResultSet rs = pstmt.executeQuery();
-            
-            while (rs.next()) {
-                Joueur joueur = joueurDAO.getById(rs.getString("idJoueur"));
-                if (joueur != null) {
-                    joueurs.add(joueur);
+        String query = "INSERT INTO entrainement (date, type, duree, id_coach, statut) " +
+                "VALUES (?, ?, ?, ?, ?)";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+            try (PreparedStatement pstmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+                pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(entrainement.getDate()));
+                pstmt.setString(2, entrainement.getType());
+                pstmt.setInt(3, entrainement.getDuree());
+                pstmt.setInt(4, entrainement.getIdCoach());
+                pstmt.setString(5, entrainement.getStatut());
+
+                // Debug logging: show statut value and its bytes
+                try {
+                    String statut = entrainement.getStatut();
+                    LOGGER.info("[DEBUG] Inserting statut='" + statut + "' length="
+                            + (statut != null ? statut.length() : 0));
+                    if (statut != null) {
+                        byte[] bs = statut.getBytes(StandardCharsets.UTF_8);
+                        LOGGER.info("[DEBUG] statut bytes (UTF-8): " + Arrays.toString(bs));
+                    }
+                } catch (Exception ex) {
+                    LOGGER.warning("[DEBUG] could not log statut bytes: " + ex.getMessage());
+                }
+
+                int affected = pstmt.executeUpdate();
+                if (affected == 0) {
+                    throw new SQLException("Insertion failed, no rows affected.");
+                }
+
+                try (ResultSet rs = pstmt.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        entrainement.setIdEnt(rs.getInt(1));
+                        LOGGER.info("✓ Entraînement créé avec ID: " + entrainement.getIdEnt());
+                    }
                 }
             }
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.severe("✗ Erreur création Entraînement: " + e.getMessage());
+            throw new RuntimeException(e);
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
         }
-        return joueurs;
     }
-    
+
+    @Override
+    public Entrainement read(int id) {
+        String query = "SELECT * FROM entrainement WHERE id_ent = ?";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, id);
+                ResultSet rs = pstmt.executeQuery();
+
+                if (rs.next()) {
+                    return mapRowToEntrainement(rs);
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur lecture Entraînement: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public List<Entrainement> readAll() {
+        List<Entrainement> entrainements = new ArrayList<>();
+        String query = "SELECT * FROM entrainement ORDER BY date DESC";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(query)) {
+
+                while (rs.next()) {
+                    entrainements.add(mapRowToEntrainement(rs));
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur lecture Entraînements: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+
+        return entrainements;
+    }
+
+    @Override
+    public void update(Entrainement entrainement) {
+        String query = "UPDATE entrainement SET date = ?, type = ?, duree = ?, " +
+                "id_coach = ?, statut = ? WHERE id_ent = ?";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(entrainement.getDate()));
+                pstmt.setString(2, entrainement.getType());
+                pstmt.setInt(3, entrainement.getDuree());
+                pstmt.setInt(4, entrainement.getIdCoach());
+                pstmt.setString(5, entrainement.getStatut());
+                pstmt.setInt(6, entrainement.getIdEnt());
+
+                int rowsAffected = pstmt.executeUpdate();
+                if (rowsAffected > 0) {
+                    LOGGER.info("✓ Entraînement mis à jour");
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur mise à jour Entraînement: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+    }
+
+    @Override
+    public void delete(int id) {
+        String query = "DELETE FROM entrainement WHERE id_ent = ?";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, id);
+
+                int rowsAffected = pstmt.executeUpdate();
+                if (rowsAffected > 0) {
+                    LOGGER.info("✓ Entraînement supprimé");
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur suppression Entraînement: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+    }
+
     /**
-     * Méthode utilitaire pour mapper ResultSet vers Entrainement
+     * Récupère les entraînements par coach
      */
-    private Entrainement mapResultSetToEntrainement(ResultSet rs) throws SQLException {
-        Entrainement entrainement = new Entrainement();
-        entrainement.setIdEntrainement(rs.getString("idEntrainement"));
-        entrainement.setDate(rs.getDate("date").toLocalDate());
-        entrainement.setHeure(rs.getTime("heure").toLocalTime());
-        entrainement.setType(rs.getString("type"));
-        entrainement.setDuree(rs.getInt("duree"));
-        entrainement.setLieu(rs.getString("lieu"));
-        entrainement.setDescription(rs.getString("description"));
-        entrainement.setStatut(rs.getString("statut"));
-        return entrainement;
+    public List<Entrainement> getEntraînementsByCoach(int idCoach) {
+        List<Entrainement> entrainements = new ArrayList<>();
+        String query = "SELECT * FROM entrainement WHERE id_coach = ? ORDER BY date DESC";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, idCoach);
+                ResultSet rs = pstmt.executeQuery();
+
+                while (rs.next()) {
+                    entrainements.add(mapRowToEntrainement(rs));
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur lecture: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+
+        return entrainements;
+    }
+
+    // Methodes legacy supprimees (table entrainement_joueur n'existe plus)
+
+    private Entrainement mapRowToEntrainement(ResultSet rs) throws SQLException {
+        int idEnt = rs.getInt("id_ent");
+        LocalDateTime date = rs.getTimestamp("date").toLocalDateTime();
+        String type = rs.getString("type");
+        int duree = rs.getInt("duree");
+        int idCoach = rs.getInt("id_coach");
+        String statut = rs.getString("statut");
+        LocalDateTime dateCreation = rs.getTimestamp("dateCreation") != null
+                ? rs.getTimestamp("dateCreation").toLocalDateTime()
+                : LocalDateTime.now();
+
+        return new Entrainement(idEnt, date, type, duree, idCoach, statut, dateCreation);
     }
 }

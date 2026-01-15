@@ -8,14 +8,19 @@ import org.mindrot.jbcrypt.BCrypt;
  */
 public class PasswordHashGenerator {
     public static void main(String[] args) {
-        String password = "pass123";
-        String hash = BCrypt.hashpw(password, BCrypt.gensalt(12));
+        // Generate BCrypt hashes for seeded users
+        String[] emails = {"zidane@football.fr", "blanc@football.fr"};
+        String password = "password123";
+
         System.out.println("=== Password Hash Generator ===");
         System.out.println("Password: " + password);
-        System.out.println("Hash: " + hash);
-        System.out.println("Length: " + hash.length());
-        System.out.println("\nVerification test: " + BCrypt.checkpw(password, hash));
-        System.out.println("\nCopie ce hash dans la base de données:");
-        System.out.println("UPDATE Coachs SET motDePasse = '" + hash + "' WHERE email = 'jean.dupont@footcoach.com';");
+
+        for (String email : emails) {
+            String hash = BCrypt.hashpw(password, BCrypt.gensalt(12));
+            System.out.println("\nUser: " + email);
+            System.out.println("Hash: " + hash);
+            System.out.println("Verification test: " + BCrypt.checkpw(password, hash));
+            System.out.println("SQL: UPDATE personne SET password_hash = '" + hash + "' WHERE email = '" + email + "';");
+        }
     }
 }

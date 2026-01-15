@@ -1,188 +1,299 @@
 package com.footcoach.dao;
 
+import com.footcoach.config.ConnectionPoolManager;
 import com.footcoach.models.Blessure;
-import com.footcoach.models.Joueur;
+import com.footcoach.utils.Constants;
 import java.sql.*;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
  * DAO pour la gestion des Blessures
+ * Utilise le pool de connexions
  */
 public class BlessureDAO implements IDAO<Blessure> {
-    
-    private DatabaseConnection dbConnection;
-    private JoueurDAO joueurDAO;
-    
+
+    private static final Logger LOGGER = Logger.getLogger(BlessureDAO.class.getName());
+    private final ConnectionPoolManager poolManager;
+
     public BlessureDAO() {
-        this.dbConnection = DatabaseConnection.getInstance();
-        this.joueurDAO = new JoueurDAO();
+        this.poolManager = ConnectionPoolManager.getInstance();
     }
-    
+
     @Override
     public void create(Blessure blessure) {
-        String query = "INSERT INTO Blessures (idBlessure, idJoueur, type, zone, dateDebut, dateRetourEstimee, description, medecin, gravite, statut) " +
-                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, blessure.getIdBlessure());
-            pstmt.setString(2, blessure.getJoueur() != null ? blessure.getJoueur().getIdJoueur() : null);
-            pstmt.setString(3, blessure.getType());
-            pstmt.setString(4, blessure.getZone());
-            pstmt.setDate(5, Date.valueOf(blessure.getDateDebut()));
-            pstmt.setDate(6, Date.valueOf(blessure.getDateRetourEstimee()));
-            pstmt.setString(7, blessure.getDescription());
-            pstmt.setString(8, blessure.getMedecin());
-            pstmt.setInt(9, blessure.getGravite());
-            pstmt.setString(10, blessure.getStatut());
-            
-            pstmt.executeUpdate();
-            System.out.println("✓ Blessure enregistrée");
-        } catch (SQLException e) {
-            System.err.println("✗ Erreur lors de l'enregistrement de la blessure");
-            e.printStackTrace();
-        }
-    }
-    
-    @Override
-    public Blessure getById(String id) {
-        String query = "SELECT * FROM Blessures WHERE idBlessure = ?";
-        Blessure blessure = null;
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, id);
-            ResultSet rs = pstmt.executeQuery();
-            
-            if (rs.next()) {
-                blessure = mapResultSetToBlessure(rs);
+        String query = "INSERT INTO blessure (id_joueur, type, dateRetour, statut, id_staff) " +
+                "VALUES (?, ?, ?, ?, ?)";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+                pstmt.setInt(1, blessure.getIdJoueur());
+                pstmt.setString(2, blessure.getType());
+                if (blessure.getDateRetour() != null) {
+                    pstmt.setTimestamp(3, java.sql.Timestamp.valueOf(blessure.getDateRetour()));
+                } else {
+                    pstmt.setNull(3, java.sql.Types.TIMESTAMP);
+                }
+                // Ensure statut matches DB enum
+                String statutVal = blessure.getStatut();
+                if (!Constants.STATUT_BLESSURE_ACTIVE_DB.equals(statutVal)
+                        && !Constants.STATUT_BLESSURE_GUERIE_DB.equals(statutVal)) {
+                    statutVal = Constants.STATUT_BLESSURE_ACTIVE_DB;
+                }
+                LOGGER.info("→ Inserting blessure.statut='" + statutVal + "'");
+                pstmt.setString(4, statutVal);
+                if (blessure.getIdStaff() > 0) {
+                    pstmt.setInt(5, blessure.getIdStaff());
+                } else {
+                    pstmt.setNull(5, java.sql.Types.INTEGER);
+                }
+
+                pstmt.executeUpdate();
+
+                ResultSet rs = pstmt.getGeneratedKeys();
+                if (rs.next()) {
+                    blessure.setIdBles(rs.getInt(1));
+                    LOGGER.info("✓ Blessure créée avec ID: " + blessure.getIdBles());
+                }
             }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.severe("✗ Erreur création Blessure: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
         }
-        return blessure;
     }
-    
+
     @Override
-    public List<Blessure> getAll() {
-        String query = "SELECT * FROM Blessures ORDER BY dateDebut DESC";
+    public Blessure read(int id) {
+        String query = "SELECT * FROM blessure WHERE id_bles = ?";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, id);
+                ResultSet rs = pstmt.executeQuery();
+
+                if (rs.next()) {
+                    return mapRowToBlessure(rs);
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur lecture Blessure: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public List<Blessure> readAll() {
         List<Blessure> blessures = new ArrayList<>();
-        
-        try (Statement stmt = dbConnection.getConnection().createStatement()) {
-            ResultSet rs = stmt.executeQuery(query);
-            
-            while (rs.next()) {
-                blessures.add(mapResultSetToBlessure(rs));
+        String query = "SELECT * FROM blessure ORDER BY id_bles DESC";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(query)) {
+
+                while (rs.next()) {
+                    blessures.add(mapRowToBlessure(rs));
+                }
             }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.severe("✗ Erreur lecture Blessures: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
         }
+
         return blessures;
     }
-    
+
     @Override
     public void update(Blessure blessure) {
-        String query = "UPDATE Blessures SET type = ?, zone = ?, dateDebut = ?, dateRetourEstimee = ?, " +
-                      "description = ?, medecin = ?, gravite = ?, statut = ? WHERE idBlessure = ?";
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, blessure.getType());
-            pstmt.setString(2, blessure.getZone());
-            pstmt.setDate(3, Date.valueOf(blessure.getDateDebut()));
-            pstmt.setDate(4, Date.valueOf(blessure.getDateRetourEstimee()));
-            pstmt.setString(5, blessure.getDescription());
-            pstmt.setString(6, blessure.getMedecin());
-            pstmt.setInt(7, blessure.getGravite());
-            pstmt.setString(8, blessure.getStatut());
-            pstmt.setString(9, blessure.getIdBlessure());
-            
-            pstmt.executeUpdate();
-            System.out.println("✓ Blessure mise à jour");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-    
-    @Override
-    public void delete(String id) {
-        String query = "DELETE FROM Blessures WHERE idBlessure = ?";
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, id);
-            pstmt.executeUpdate();
-            System.out.println("✓ Blessure supprimée");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-    
-    /**
-     * Récupère les blessures actuelles (actives)
-     */
-    public List<Blessure> getBlessuresActuelles() {
-        String query = "SELECT * FROM Blessures WHERE statut = 'Actuelle' ORDER BY dateDebut DESC";
-        List<Blessure> blessures = new ArrayList<>();
-        
-        try (Statement stmt = dbConnection.getConnection().createStatement()) {
-            ResultSet rs = stmt.executeQuery(query);
-            
-            while (rs.next()) {
-                blessures.add(mapResultSetToBlessure(rs));
+        String query = "UPDATE blessure SET id_joueur = ?, type = ?, dateRetour = ?, " +
+                "statut = ?, id_staff = ? WHERE id_bles = ?";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, blessure.getIdJoueur());
+                pstmt.setString(2, blessure.getType());
+                if (blessure.getDateRetour() != null) {
+                    pstmt.setTimestamp(3, java.sql.Timestamp.valueOf(blessure.getDateRetour()));
+                } else {
+                    pstmt.setNull(3, java.sql.Types.TIMESTAMP);
+                }
+                // Ensure statut matches DB enum
+                String statutVal = blessure.getStatut();
+                if (!Constants.STATUT_BLESSURE_ACTIVE_DB.equals(statutVal)
+                        && !Constants.STATUT_BLESSURE_GUERIE_DB.equals(statutVal)) {
+                    statutVal = Constants.STATUT_BLESSURE_ACTIVE_DB;
+                }
+                pstmt.setString(4, statutVal);
+                if (blessure.getIdStaff() > 0) {
+                    pstmt.setInt(5, blessure.getIdStaff());
+                } else {
+                    pstmt.setNull(5, java.sql.Types.INTEGER);
+                }
+                pstmt.setInt(6, blessure.getIdBles());
+
+                int rowsAffected = pstmt.executeUpdate();
+                if (rowsAffected > 0) {
+                    LOGGER.info("✓ Blessure mise à jour");
+                }
             }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.severe("✗ Erreur mise à jour Blessure: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
         }
+    }
+
+    @Override
+    public void delete(int id) {
+        String query = "DELETE FROM blessure WHERE id_bles = ?";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, id);
+
+                int rowsAffected = pstmt.executeUpdate();
+                if (rowsAffected > 0) {
+                    LOGGER.info("✓ Blessure supprimée");
+                }
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur suppression Blessure: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+    }
+
+    /**
+     * Récupère les blessures actives
+     */
+    public List<Blessure> getBlessuresActives() {
+        List<Blessure> blessures = new ArrayList<>();
+        String query = "SELECT * FROM blessure WHERE statut = 'active' ORDER BY id_bles DESC";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(query)) {
+
+                while (rs.next()) {
+                    blessures.add(mapRowToBlessure(rs));
+                }
+                LOGGER.info("✓ " + blessures.size() + " blessures actives trouvées");
+            }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        } catch (SQLException e) {
+            LOGGER.severe("✗ Erreur lecture Blessures actives: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
+        }
+
         return blessures;
     }
-    
+
     /**
      * Récupère les blessures d'un joueur
      */
-    public List<Blessure> getBlessuresByJoueur(String idJoueur) {
-        String query = "SELECT * FROM Blessures WHERE idJoueur = ? ORDER BY dateDebut DESC";
+    public List<Blessure> getBlessuresByJoueur(int idJoueur) {
         List<Blessure> blessures = new ArrayList<>();
-        
-        try (PreparedStatement pstmt = dbConnection.getConnection().prepareStatement(query)) {
-            pstmt.setString(1, idJoueur);
-            ResultSet rs = pstmt.executeQuery();
-            
-            while (rs.next()) {
-                blessures.add(mapResultSetToBlessure(rs));
+        String query = "SELECT * FROM blessure WHERE id_joueur = ? ORDER BY id_bles DESC";
+
+        Connection conn = null;
+        try {
+            conn = poolManager.getConnection();
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setInt(1, idJoueur);
+                ResultSet rs = pstmt.executeQuery();
+
+                while (rs.next()) {
+                    blessures.add(mapRowToBlessure(rs));
+                }
             }
+
+        } catch (InterruptedException e) {
+            LOGGER.severe("✗ Erreur d'accès au pool: " + e.getMessage());
+            Thread.currentThread().interrupt();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.severe("✗ Erreur lecture Blessures par joueur: " + e.getMessage());
+        } finally {
+            if (conn != null) {
+                poolManager.returnConnection(conn);
+            }
         }
+
         return blessures;
     }
-    
-    /**
-     * Méthode utilitaire pour mapper ResultSet vers Blessure
-     */
-    private Blessure mapResultSetToBlessure(ResultSet rs) throws SQLException {
-        Blessure blessure = new Blessure();
-        blessure.setIdBlessure(rs.getString("idBlessure"));
-        
-        String idJoueur = rs.getString("idJoueur");
-        if (idJoueur != null) {
-            Joueur joueur = joueurDAO.getById(idJoueur);
-            blessure.setJoueur(joueur);
-        }
-        
-        blessure.setType(rs.getString("type"));
-        blessure.setZone(rs.getString("zone"));
-        blessure.setDateDebut(rs.getDate("dateDebut").toLocalDate());
-        blessure.setDateRetourEstimee(rs.getDate("dateRetourEstimee").toLocalDate());
-        
-        Date dateRetourReel = rs.getDate("dateRetourReel");
-        if (dateRetourReel != null) {
-            blessure.setDateRetourReel(dateRetourReel.toLocalDate());
-        }
-        
-        blessure.setDescription(rs.getString("description"));
-        blessure.setMedecin(rs.getString("medecin"));
-        blessure.setGravite(rs.getInt("gravite"));
-        blessure.setStatut(rs.getString("statut"));
-        
-        return blessure;
+
+    private Blessure mapRowToBlessure(ResultSet rs) throws SQLException {
+        int idBlessure = rs.getInt("id_bles");
+        int idJoueur = rs.getInt("id_joueur");
+        String type = rs.getString("type");
+        java.sql.Timestamp sqlTimestamp = rs.getTimestamp("dateRetour");
+        LocalDateTime dateRetour = sqlTimestamp != null ? sqlTimestamp.toLocalDateTime() : null;
+        String statut = rs.getString("statut");
+        int idStaff = rs.getInt("id_staff");
+        LocalDateTime dateCreation = rs.getTimestamp("dateCreation") != null
+                ? rs.getTimestamp("dateCreation").toLocalDateTime()
+                : LocalDateTime.now();
+
+        return new Blessure(idBlessure, idJoueur, type, dateRetour, statut, idStaff, dateCreation);
     }
 }

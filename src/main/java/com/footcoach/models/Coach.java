@@ -1,12 +1,15 @@
 package com.footcoach.models;
 
+import java.time.LocalDateTime;
+
 /**
  * Classe représentant un Coach dans le système
  * Hérite de Personne
+ * Alignée avec les tables personne + coach de la base de données
  */
 public class Coach extends Personne {
     
-    private String idCoach;
+    private int idCoach;  // FK vers personne.id_personne
     private int experience; // Nombre d'années d'expérience
     private String licence; // Numéro de licence d'entraîneur
     
@@ -16,9 +19,20 @@ public class Coach extends Personne {
         super();
     }
     
-    public Coach(String idCoach, String nom, String prenom, String email,
-                 String telephone, String motDePasse, int experience, String licence) {
-        super(null, nom, prenom, email, telephone, motDePasse, "COACH");
+    public Coach(String nom, String prenom, String email, String telephone) {
+        super(nom, prenom, email, telephone, "coach");
+    }
+    
+    public Coach(String nom, String prenom, String email, String telephone,
+                 int experience, String licence) {
+        super(nom, prenom, email, telephone, "coach");
+        this.experience = experience;
+        this.licence = licence;
+    }
+    
+    public Coach(int idCoach, String nom, String prenom, String email,
+                 String telephone, int experience, String licence, LocalDateTime dateCreation) {
+        super(idCoach, nom, prenom, email, telephone, "coach", dateCreation);
         this.idCoach = idCoach;
         this.experience = experience;
         this.licence = licence;
@@ -28,16 +42,20 @@ public class Coach extends Personne {
     
     @Override
     public boolean authentifier(String motDePasse) {
-        return this.getMotDePasse() != null && this.getMotDePasse().equals(motDePasse);
+        // À adapter selon votre système d'authentification
+        return true;
     }
     
     @Override
     public void afficherProfil() {
         System.out.println("=== Profil Coach ===");
+        System.out.println("ID: " + this.getIdPersonne());
         System.out.println("Nom: " + this.getNomComplet());
         System.out.println("Email: " + this.getEmail());
+        System.out.println("Téléphone: " + this.getTelephone());
         System.out.println("Expérience: " + experience + " ans");
         System.out.println("Licence: " + licence);
+        System.out.println("Date création: " + this.getDateCreation());
     }
     
     public void creerJoueur(Joueur joueur) {
@@ -58,11 +76,11 @@ public class Coach extends Personne {
     
     // ========== GETTERS & SETTERS ==========
     
-    public String getIdCoach() {
+    public int getIdCoach() {
         return idCoach;
     }
     
-    public void setIdCoach(String idCoach) {
+    public void setIdCoach(int idCoach) {
         this.idCoach = idCoach;
     }
     
@@ -85,8 +103,9 @@ public class Coach extends Personne {
     @Override
     public String toString() {
         return "Coach{" +
-                "idCoach='" + idCoach + '\'' +
+                "idCoach=" + idCoach +
                 ", nom='" + this.getNom() + '\'' +
+                ", prenom='" + this.getPrenom() + '\'' +
                 ", experience=" + experience +
                 ", licence='" + licence + '\'' +
                 '}';

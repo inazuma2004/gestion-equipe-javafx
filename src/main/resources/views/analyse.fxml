@@ -1,117 +1,169 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" style="-fx-background-color: #f5f5f5;" 
+<AnchorPane styleClass="dark-bg" stylesheets="@../css/styles.css"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
             fx:controller="com.footcoach.controllers.AnalyseController">
             
-    <VBox prefHeight="800.0" prefWidth="1200.0" spacing="15.0" style="-fx-padding: 20;">
+    <ScrollPane fitToWidth="true" fitToHeight="true" 
+                AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" 
+                AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <content>
+    <BorderPane>
         
-        <!-- Header -->
-        <VBox spacing="5.0" style="-fx-background-color: linear-gradient(to right, #1a472a, #2d5a3d); -fx-padding: 20; -fx-border-radius: 8;">
-            <Label style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold;" text="📊 Analyses et Recommandations" />
-            <Label style="-fx-text-fill: #ecf0f1; -fx-font-size: 12px;" text="Vue d'ensemble et conseils pour optimiser les performances" />
-        </VBox>
+        <!-- TOP: Header + Navigation Tabs -->
+        <top>
+            <VBox spacing="0">
+                <!-- Header Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: linear-gradient(to right, #7d3c98, #9b59b6); -fx-padding: 12 20;">
+                    <Label text="📊" style="-fx-font-size: 24px;"/>
+                    <VBox spacing="2">
+                        <Label text="Analyses et Recommandations" style="-fx-text-fill: #ffffff; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <Label text="Vue d'ensemble et conseils pour optimiser" style="-fx-text-fill: #d0d0d0; -fx-font-size: 11px;"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="rafraichirButton" text="🔄 Rafraichir" styleClass="btn-info" style="-fx-padding: 8 16;"/>
+                    <Button fx:id="exportButton" text="📥 Exporter" styleClass="btn-success" style="-fx-padding: 8 16;"/>
+                    <Button fx:id="retourButton" text="◀ Retour" styleClass="btn-secondary" style="-fx-padding: 8 16;"/>
+                </HBox>
+                
+                <!-- Navigation Tabs -->
+                <HBox spacing="0" style="-fx-background-color: #1a1a1a;">
+                    <Button fx:id="statGlobalBtn" text="📊 Stats Globales" 
+                           style="-fx-background-color: #7d3c98; -fx-text-fill: white; -fx-padding: 12 20; -fx-background-radius: 0;" 
+                           onAction="#afficherAnalysesGlobales" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="meilleure11Btn" text="⭐ Meilleure 11" 
+                           style="-fx-background-color: #6c3483; -fx-text-fill: white; -fx-padding: 12 20; -fx-background-radius: 0;" 
+                           onAction="#afficherStatistiquesDetaillees" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="classementBtn" text="🏆 Classement" 
+                           style="-fx-background-color: #5b2c6f; -fx-text-fill: white; -fx-padding: 12 20; -fx-background-radius: 0;" 
+                           onAction="#afficherClassement" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="risquesBtn" text="⚠️ Risques" 
+                           style="-fx-background-color: #4a235a; -fx-text-fill: white; -fx-padding: 12 20; -fx-background-radius: 0;" 
+                           onAction="#afficherDisponiblites" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="recommandationsBtn" text="💡 Conseils" 
+                           style="-fx-background-color: #3b1c4a; -fx-text-fill: #d0d0d0; -fx-padding: 12 20; -fx-background-radius: 0;" 
+                           onAction="#afficherRecommandations" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="retourTabButton" text="◀" 
+                           style="-fx-background-color: #2a2a2a; -fx-text-fill: #808080; -fx-padding: 12 16; -fx-background-radius: 0;" 
+                           onAction="#retourToDashboard"/>
+                </HBox>
+            </VBox>
+        </top>
         
-        <!-- Global State Cards -->
-        <GridPane hgap="15.0" vgap="10.0">
-            <columnConstraints>
-                <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-            </columnConstraints>
-            
-            <VBox spacing="5.0" style="-fx-background-color: white; -fx-padding: 15; -fx-border-radius: 8; -fx-border-color: #27ae60; -fx-border-width: 2;" GridPane.columnIndex="0">
-                <Label style="-fx-text-fill: #27ae60; -fx-font-size: 11px; -fx-font-weight: bold;" text="État Global" />
-                <Label fx:id="etatGlobalLabel" style="-fx-text-fill: #1a472a; -fx-font-size: 16px; -fx-font-weight: bold;" text="Excellent" />
-                <Label style="-fx-text-fill: #7f8c8d; -fx-font-size: 10px;" text="Performance générale" />
+        <!-- CENTER: Main Content -->
+        <center>
+            <VBox spacing="15" style="-fx-padding: 15;">
+                
+                <!-- Stats Row -->
+                <GridPane hgap="12">
+                    <columnConstraints>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 12; -fx-border-color: #27ae60;" GridPane.columnIndex="0">
+                        <Label text="État Global" style="-fx-text-fill: #27ae60; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                        <Label fx:id="etatGlobalLabel" text="Excellent" style="-fx-text-fill: #27ae60; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    </VBox>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 12; -fx-border-color: #f39c12;" GridPane.columnIndex="1">
+                        <Label text="Forme Moyenne" style="-fx-text-fill: #f39c12; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                        <Label fx:id="formeLabel" text="7.8/10" style="-fx-text-fill: #f39c12; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    </VBox>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 12; -fx-border-color: #3498db;" GridPane.columnIndex="2">
+                        <Label text="Victoires" style="-fx-text-fill: #3498db; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                        <Label fx:id="victoriresLabel" text="2 W" style="-fx-text-fill: #3498db; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    </VBox>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 12; -fx-border-color: #e74c3c;" GridPane.columnIndex="3">
+                        <Label text="Blessures" style="-fx-text-fill: #e74c3c; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                        <Label fx:id="blessuresLabel" text="2" style="-fx-text-fill: #e74c3c; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    </VBox>
+                </GridPane>
+                
+                <!-- Main Analysis Panels (Expand to fill) -->
+                <HBox spacing="12" VBox.vgrow="ALWAYS">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 12; -fx-background-radius: 8;">
+                        <Label text="📋 Analyses Détaillées" style="-fx-text-fill: #9b59b6; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="analysisTextArea" wrapText="true" editable="false" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                    
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 12; -fx-background-radius: 8;">
+                        <Label text="💡 Recommandations" style="-fx-text-fill: #af7ac5; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="recommendationsTextArea" wrapText="true" editable="false" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </HBox>
+                
+                <!-- Position Stats -->
+                <GridPane hgap="12">
+                    <columnConstraints>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                        <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 10; -fx-border-color: #9b59b6;" GridPane.columnIndex="0">
+                        <Label text="🧤 Gardiens" style="-fx-text-fill: #9b59b6; -fx-font-size: 9px; -fx-font-weight: bold;"/>
+                        <Label fx:id="gardiensLabel" text="Actifs: 0" style="-fx-text-fill: #e0e0e0; -fx-font-size: 11px;"/>
+                    </VBox>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 10; -fx-border-color: #27ae60;" GridPane.columnIndex="1">
+                        <Label text="🛡️ Défenseurs" style="-fx-text-fill: #27ae60; -fx-font-size: 9px; -fx-font-weight: bold;"/>
+                        <Label fx:id="defenseursLabel" text="Actifs: 0" style="-fx-text-fill: #e0e0e0; -fx-font-size: 11px;"/>
+                    </VBox>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 10; -fx-border-color: #f39c12;" GridPane.columnIndex="2">
+                        <Label text="⚙️ Milieu" style="-fx-text-fill: #f39c12; -fx-font-size: 9px; -fx-font-weight: bold;"/>
+                        <Label fx:id="milieuLabel" text="Actifs: 0" style="-fx-text-fill: #e0e0e0; -fx-font-size: 11px;"/>
+                    </VBox>
+                    
+                    <VBox spacing="4" styleClass="card-stat" style="-fx-padding: 10; -fx-border-color: #e74c3c;" GridPane.columnIndex="3">
+                        <Label text="⚽ Attaquants" style="-fx-text-fill: #e74c3c; -fx-font-size: 9px; -fx-font-weight: bold;"/>
+                        <Label fx:id="attaquantsLabel" text="Actifs: 0" style="-fx-text-fill: #e0e0e0; -fx-font-size: 11px;"/>
+                    </VBox>
+                </GridPane>
+                
+                <!-- Bottom Row: Match History + Availability -->
+                <HBox spacing="12">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 12; -fx-background-radius: 8;">
+                        <Label text="⚽ Historique Matchs" style="-fx-text-fill: #9b59b6; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="matchHistoryTextArea" wrapText="true" editable="false" prefRowCount="5"/>
+                    </VBox>
+                    
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 12; -fx-background-radius: 8; -fx-border-color: #e74c3c;">
+                        <Label text="🏥 Indisponibles" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="injuryTextArea" wrapText="true" editable="false" prefRowCount="5"/>
+                    </VBox>
+                    
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 12; -fx-background-radius: 8; -fx-border-color: #f39c12;">
+                        <Label text="⚠️ À Surveiller" style="-fx-text-fill: #f39c12; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="riskTextArea" wrapText="true" editable="false" prefRowCount="5"/>
+                    </VBox>
+                    
+                    <VBox spacing="8" HBox.hgrow="ALWAYS" style="-fx-background-color: #1e1e1e; -fx-padding: 12; -fx-background-radius: 8; -fx-border-color: #27ae60;">
+                        <Label text="✅ Disponibles" style="-fx-text-fill: #27ae60; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="availableTextArea" wrapText="true" editable="false" prefRowCount="5"/>
+                    </VBox>
+                </HBox>
             </VBox>
-            
-            <VBox spacing="5.0" style="-fx-background-color: white; -fx-padding: 15; -fx-border-radius: 8; -fx-border-color: #f39c12; -fx-border-width: 2;" GridPane.columnIndex="1">
-                <Label style="-fx-text-fill: #f39c12; -fx-font-size: 11px; -fx-font-weight: bold;" text="Forme Moyenne" />
-                <Label fx:id="formeLabel" style="-fx-text-fill: #1a472a; -fx-font-size: 16px; -fx-font-weight: bold;" text="7.8/10" />
-                <Label style="-fx-text-fill: #7f8c8d; -fx-font-size: 10px;" text="Condition physique" />
-            </VBox>
-            
-            <VBox spacing="5.0" style="-fx-background-color: white; -fx-padding: 15; -fx-border-radius: 8; -fx-border-color: #3498db; -fx-border-width: 2;" GridPane.columnIndex="2">
-                <Label style="-fx-text-fill: #3498db; -fx-font-size: 11px; -fx-font-weight: bold;" text="Victoires" />
-                <Label fx:id="victoriresLabel" style="-fx-text-fill: #1a472a; -fx-font-size: 16px; -fx-font-weight: bold;" text="2 W" />
-                <Label style="-fx-text-fill: #7f8c8d; -fx-font-size: 10px;" text="Sur 3 matchs" />
-            </VBox>
-            
-            <VBox spacing="5.0" style="-fx-background-color: white; -fx-padding: 15; -fx-border-radius: 8; -fx-border-color: #e74c3c; -fx-border-width: 2;" GridPane.columnIndex="3">
-                <Label style="-fx-text-fill: #e74c3c; -fx-font-size: 11px; -fx-font-weight: bold;" text="Blessures" />
-                <Label fx:id="blessuresLabel" style="-fx-text-fill: #1a472a; -fx-font-size: 16px; -fx-font-weight: bold;" text="2" />
-                <Label style="-fx-text-fill: #7f8c8d; -fx-font-size: 10px;" text="Joueurs indisponibles" />
-            </VBox>
-        </GridPane>
-        
-        <!-- Tab-like Navigation -->
-        <HBox spacing="10.0">
-            <Button fx:id="meilleur11Button" prefHeight="35.0" 
-                   style="-fx-background-color: #1a472a; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-border-radius: 4;" 
-                   text="⭐ Meilleure 11" HBox.hgrow="ALWAYS" />
-            <Button fx:id="classementButton" prefHeight="35.0" 
-                   style="-fx-background-color: #2d5a3d; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-border-radius: 4;" 
-                   text="🏆 Classement Joueurs" HBox.hgrow="ALWAYS" />
-            <Button fx:id="recommendationsButton" prefHeight="35.0" 
-                   style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-border-radius: 4;" 
-                   text="💡 Recommandations" HBox.hgrow="ALWAYS" />
-        </HBox>
-        
-        <!-- Content Area with Analysis -->
-        <GridPane hgap="15.0" vgap="15.0" VBox.vgrow="ALWAYS">
-            <columnConstraints>
-                <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-                <javafx.scene.layout.ColumnConstraints hgrow="ALWAYS" />
-            </columnConstraints>
-            <rowConstraints>
-                <javafx.scene.layout.RowConstraints vgrow="ALWAYS" />
-            </rowConstraints>
-            
-            <!-- Analysis Text Area -->
-            <VBox spacing="10.0" style="-fx-padding: 15; -fx-background-color: white; -fx-border-radius: 8; -fx-border-color: #bdc3c7; -fx-border-width: 1;" GridPane.columnIndex="0">
-                <Label style="-fx-text-fill: #1a472a; -fx-font-size: 12px; -fx-font-weight: bold;" text="📋 Analyses" />
-                <TextArea fx:id="analysisTextArea" prefRowCount="15" style="-fx-control-inner-background: #f9f9f9; -fx-font-size: 11px; -fx-font-family: 'Courier New';" 
-                         wrapText="true" VBox.vgrow="ALWAYS" editable="false" />
-            </VBox>
-            
-            <!-- Recommendations Text Area -->
-            <VBox spacing="10.0" style="-fx-padding: 15; -fx-background-color: white; -fx-border-radius: 8; -fx-border-color: #bdc3c7; -fx-border-width: 1;" GridPane.columnIndex="1">
-                <Label style="-fx-text-fill: #1a472a; -fx-font-size: 12px; -fx-font-weight: bold;" text="💡 Recommandations" />
-                <TextArea fx:id="recommendationsTextArea" prefRowCount="15" style="-fx-control-inner-background: #f9f9f9; -fx-font-size: 11px; -fx-font-family: 'Courier New';" 
-                         wrapText="true" VBox.vgrow="ALWAYS" editable="false" />
-            </VBox>
-        </GridPane>
-        
-        <!-- Action Buttons -->
-        <HBox spacing="10.0">
-            <Button fx:id="rafraichirButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="🔄 Rafraichir" />
-            <Button fx:id="exportButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="📥 Exporter" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Button fx:id="retourButton" prefHeight="40.0" prefWidth="120.0" 
-                   style="-fx-background-color: #7f8c8d; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-border-radius: 5;" 
-                   text="◀ Retour" />
-        </HBox>
-        
-        <!-- Footer -->
-        <HBox alignment="CENTER" spacing="10.0" style="-fx-padding: 10;">
-            <Label style="-fx-text-fill: #7f8c8d; -fx-font-size: 11px;" text="Dernière mise à jour: --:--:-- | © 2024 FootCoach Manager" />
-        </HBox>
-    </VBox>
+        </center>
+    </BorderPane>
+        </content>
+    </ScrollPane>
 </AnchorPane>

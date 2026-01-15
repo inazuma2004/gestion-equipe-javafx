@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
+
+<AnchorPane styleClass="dark-bg" stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.footcoach.controllers.AdminDashboardController">
+
+    <ScrollPane fitToWidth="true" fitToHeight="true" 
+                AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" 
+                AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <content>
+            <VBox spacing="20" style="-fx-padding: 25;">
+                
+                <!-- Header -->
+                <VBox spacing="5" styleClass="section-header">
+                    <Label text="🔐 Administration - Gestion des Comptes" 
+                           style="-fx-text-fill: #d4af37; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+                    <Label text="Gérez les comptes de vos coachs et staffs" 
+                           style="-fx-text-fill: #a0a0a0; -fx-font-size: 12px;"/>
+                </VBox>
+                
+                <!-- Main Content Grid -->
+                <GridPane hgap="25" vgap="20">
+                    <columnConstraints>
+                        <javafx.scene.layout.ColumnConstraints percentWidth="35" />
+                        <javafx.scene.layout.ColumnConstraints percentWidth="65" />
+                    </columnConstraints>
+
+                    <!-- Left Column: Lists -->
+                    <VBox spacing="15" styleClass="container-dark" GridPane.columnIndex="0">
+                        
+                        <!-- Coachs Section -->
+                        <VBox spacing="8">
+                            <Label text="👨‍🏫 Coachs" style="-fx-text-fill: #3498db; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+                            <ListView fx:id="coachListView" prefHeight="160"/>
+                        </VBox>
+                        
+                        <Separator style="-fx-background-color: #3a3a3a;"/>
+                        
+                        <!-- Staffs Section -->
+                        <VBox spacing="8">
+                            <Label text="👨‍💼 Staffs" style="-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+                            <ListView fx:id="staffListView" prefHeight="160"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- Right Column: Forms -->
+                    <ScrollPane GridPane.columnIndex="1" fitToWidth="true" style="-fx-background: transparent;">
+                        <content>
+                            <VBox spacing="20">
+                                
+                                <!-- Coach Form -->
+                                <VBox spacing="12" styleClass="container-dark" style="-fx-border-color: #3498db;">
+                                    <Label text="👨‍🏫 Formulaire Coach" 
+                                           style="-fx-text-fill: #3498db; -fx-font-weight: bold; -fx-font-size: 13px;"/>
+                                    <Separator/>
+                                    
+                                    <GridPane hgap="10" vgap="10">
+                                        <columnConstraints>
+                                            <javafx.scene.layout.ColumnConstraints percentWidth="30" />
+                                            <javafx.scene.layout.ColumnConstraints percentWidth="70" />
+                                        </columnConstraints>
+                                        
+                                        <Label text="ID:" style="-fx-text-fill: #707070; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label fx:id="coachIdLabel" text="-" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                        <Label text="Nom:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachNomField" promptText="Nom du coach" 
+                                                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                        <Label text="Prénom:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachPrenomField" promptText="Prénom" 
+                                                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                        <Label text="Email:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachEmailField" promptText="email@example.com" 
+                                                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                                        <Label text="Téléphone:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachTelephoneField" promptText="+212..." 
+                                                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                                        <Label text="Username:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachUsernameField" promptText="Nom d'utilisateur" 
+                                                   GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                        <Label text="Mot de passe:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                        <PasswordField fx:id="coachPasswordField" promptText="Laisser vide pour ne pas changer" 
+                                                       GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                                        <Label text="Expérience:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachExperienceField" promptText="Ex: 5" 
+                                                   GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                                        <Label text="Licence:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="coachLicenceField" promptText="Ex: UEFA A" 
+                                                   GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+                                        <HBox spacing="8" GridPane.rowIndex="9" GridPane.columnIndex="1" alignment="CENTER_RIGHT">
+                                            <Button fx:id="coachSaveButton" text="✓ Enregistrer" styleClass="btn-success" 
+                                                   style="-fx-padding: 8 16; -fx-font-size: 11px;"/>
+                                            <Button fx:id="coachDeleteButton" text="🗑 Supprimer" styleClass="btn-danger" 
+                                                   style="-fx-padding: 8 16; -fx-font-size: 11px;"/>
+                                            <Button fx:id="coachClearButton" text="🔄 Effacer" styleClass="btn-secondary" 
+                                                   style="-fx-padding: 8 16; -fx-font-size: 11px;"/>
+                                        </HBox>
+                                    </GridPane>
+                                </VBox>
+
+                                <!-- Staff Form -->
+                                <VBox spacing="12" styleClass="container-dark" style="-fx-border-color: #e74c3c;">
+                                    <Label text="👨‍💼 Formulaire Staff" 
+                                           style="-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 13px;"/>
+                                    <Separator/>
+                                    
+                                    <GridPane hgap="10" vgap="10">
+                                        <columnConstraints>
+                                            <javafx.scene.layout.ColumnConstraints percentWidth="30" />
+                                            <javafx.scene.layout.ColumnConstraints percentWidth="70" />
+                                        </columnConstraints>
+                                        
+                                        <Label text="ID:" style="-fx-text-fill: #707070; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label fx:id="staffIdLabel" text="-" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                        <Label text="Nom:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="staffNomField" promptText="Nom du staff" 
+                                                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                        <Label text="Prénom:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="staffPrenomField" promptText="Prénom" 
+                                                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                        <Label text="Email:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="staffEmailField" promptText="email@example.com" 
+                                                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                                        <Label text="Téléphone:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="staffTelephoneField" promptText="+212..." 
+                                                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                                        <Label text="Role:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="staffRoleField" promptText="Ex: Kinésithérapeute" 
+                                                   GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                        <Label text="Username:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                        <TextField fx:id="staffUsernameField" promptText="Nom d'utilisateur" 
+                                                   GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                                        <Label text="Mot de passe:" style="-fx-text-fill: #a0a0a0; -fx-font-size: 11px;" 
+                                               GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                        <PasswordField fx:id="staffPasswordField" promptText="Laisser vide pour ne pas changer" 
+                                                       GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                                        <HBox spacing="8" GridPane.rowIndex="8" GridPane.columnIndex="1" alignment="CENTER_RIGHT">
+                                            <Button fx:id="staffSaveButton" text="✓ Enregistrer" styleClass="btn-success" 
+                                                   style="-fx-padding: 8 16; -fx-font-size: 11px;"/>
+                                            <Button fx:id="staffDeleteButton" text="🗑 Supprimer" styleClass="btn-danger" 
+                                                   style="-fx-padding: 8 16; -fx-font-size: 11px;"/>
+                                            <Button fx:id="staffClearButton" text="🔄 Effacer" styleClass="btn-secondary" 
+                                                   style="-fx-padding: 8 16; -fx-font-size: 11px;"/>
+                                        </HBox>
+                                    </GridPane>
+                                </VBox>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </GridPane>
+
+                <!-- Footer: Logout Button -->
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="logoutButton" text="🚪 Déconnexion" styleClass="btn-secondary" 
+                           style="-fx-padding: 12 25;"/>
+                </HBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</AnchorPane>

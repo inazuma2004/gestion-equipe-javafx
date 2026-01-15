@@ -1,38 +1,75 @@
 package com.footcoach.models;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * Classe abstraite représentant une personne dans le système
  * Classe parente pour Coach et Staff
+ * Alignée avec la table personne de la base de données
  */
 public abstract class Personne {
     
-    private String idPersonne;
+    private int idPersonne;  // Correspond à id_personne (AUTO_INCREMENT)
     private String nom;
     private String prenom;
     private String email;
     private String telephone;
-    private LocalDate dateCreation;
-    private String motDePasse;
-    private String role; // COACH ou STAFF
+    private LocalDateTime dateCreation;
+    private String typePersonne; // ENUM: 'coach', 'staff' ou 'admin'
+    private String username; // username pour authentification
+    private String passwordHash; // hash du mot de passe (password_hash)
+    private boolean actif = true; // actif/inactif
     
     // ========== CONSTRUCTEURS ==========
     
     public Personne() {
-        this.dateCreation = LocalDate.now();
+        this.dateCreation = LocalDateTime.now();
     }
     
-    public Personne(String idPersonne, String nom, String prenom, String email, 
-                    String telephone, String motDePasse, String role) {
+    public Personne(String nom, String prenom, String email, 
+                    String telephone, String typePersonne) {
+        this.nom = nom;
+        this.prenom = prenom;
+        this.email = email;
+        this.telephone = telephone;
+        this.typePersonne = typePersonne;
+        this.dateCreation = LocalDateTime.now();
+    }
+    
+    public Personne(int idPersonne, String nom, String prenom, String email, 
+                    String telephone, String typePersonne, LocalDateTime dateCreation) {
         this.idPersonne = idPersonne;
         this.nom = nom;
         this.prenom = prenom;
         this.email = email;
         this.telephone = telephone;
-        this.motDePasse = motDePasse;
-        this.role = role;
-        this.dateCreation = LocalDate.now();
+        this.typePersonne = typePersonne;
+        this.dateCreation = dateCreation;
+    }
+
+    // Optional setters for authentication fields
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
     }
     
     // ========== MÉTHODES MÉTIER ==========
@@ -47,11 +84,11 @@ public abstract class Personne {
     
     // ========== GETTERS & SETTERS ==========
     
-    public String getIdPersonne() {
+    public int getIdPersonne() {
         return idPersonne;
     }
     
-    public void setIdPersonne(String idPersonne) {
+    public void setIdPersonne(int idPersonne) {
         this.idPersonne = idPersonne;
     }
     
@@ -87,38 +124,35 @@ public abstract class Personne {
         this.telephone = telephone;
     }
     
-    public LocalDate getDateCreation() {
+    public LocalDateTime getDateCreation() {
         return dateCreation;
     }
     
-    public void setDateCreation(LocalDate dateCreation) {
+    public void setDateCreation(LocalDateTime dateCreation) {
         this.dateCreation = dateCreation;
     }
     
-    public String getMotDePasse() {
-        return motDePasse;
+    public String getTypePersonne() {
+        return typePersonne;
     }
     
-    public void setMotDePasse(String motDePasse) {
-        this.motDePasse = motDePasse;
+    public void setTypePersonne(String typePersonne) {
+        this.typePersonne = typePersonne;
     }
-    
+
+    // Compatibility helper: role string for legacy code
     public String getRole() {
-        return role;
-    }
-    
-    public void setRole(String role) {
-        this.role = role;
+        return typePersonne != null ? typePersonne.toUpperCase() : null;
     }
     
     @Override
     public String toString() {
         return "Personne{" +
-                "idPersonne='" + idPersonne + '\'' +
+                "idPersonne=" + idPersonne +
                 ", nom='" + nom + '\'' +
                 ", prenom='" + prenom + '\'' +
                 ", email='" + email + '\'' +
-                ", role='" + role + '\'' +
+                ", typePersonne='" + typePersonne + '\'' +
                 '}';
     }
 }

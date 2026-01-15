@@ -14,14 +14,14 @@ public interface IDAO<T> {
     void create(T obj);
     
     /**
-     * Récupère un objet par son ID
+     * Récupère un objet par son ID (int)
      */
-    T getById(String id);
+    T read(int id);
     
     /**
      * Récupère tous les objets
      */
-    List<T> getAll();
+    List<T> readAll();
     
     /**
      * Mettre à jour un objet
@@ -29,7 +29,8 @@ public interface IDAO<T> {
     void update(T obj);
     
     /**
-     * Supprimer un objet par son ID
+     * Supprime un objet par son ID (int)
      */
-    void delete(String id);
+    void delete(int id);
+
 }
